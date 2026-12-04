@@ -83,13 +83,26 @@ class ChatResponse(BaseModel):
 
 
 def _get_api_key() -> str:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    api_key = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     if not api_key or api_key == "your_gemini_api_key_here":
         raise HTTPException(
             status_code=503,
             detail="AI service is not configured. Please set a valid GEMINI_API_KEY on the server.",
         )
     return api_key
+
+
+def _get_model_candidates() -> list[str]:
+    configured = (
+        os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
+        .strip()
+        .strip('"')
+        .strip("'")
+        or "gemini-flash-lite-latest"
+    )
+    candidates = [configured, "gemini-flash-lite-latest", "gemini-2.5-flash-lite"]
+    # Preserve order while deduplicating
+    return list(dict.fromkeys(candidates))
 
 
 def _build_gemini_contents(messages: list[ChatMessage]) -> list[types.Content]:
@@ -108,16 +121,30 @@ def _build_gemini_contents(messages: list[ChatMessage]) -> list[types.Content]:
 
 
 def _generate_reply_sync(api_key: str, contents: list[types.Content]) -> str:
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=contents,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
-        ),
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(api_version="v1beta"),
     )
-    text = (response.text or "").strip()
-    return text
+    last_not_found_error: APIError | None = None
+    for model_name in _get_model_candidates():
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_INSTRUCTION,
+                ),
+            )
+            return (response.text or "").strip()
+        except APIError as exc:
+            if getattr(exc, "code", None) == 404:
+                logger.warning("Model %s returned 404; trying fallback if available.", model_name)
+                last_not_found_error = exc
+                continue
+            raise
+
+    assert last_not_found_error is not None
+    raise last_not_found_error
 
 
 @app.exception_handler(HTTPException)
@@ -162,10 +189,20 @@ async def chat_endpoint(payload: ChatRequest) -> ChatResponse:
                 status_code=502,
                 detail="AI service authentication or configuration error. Please verify the server API key.",
             )
+        if status_code == 404:
+            raise HTTPException(
+                status_code=502,
+                detail="Configured AI model was not found. Please check GEMINI_MODEL on the server.",
+            )
         if status_code == 429:
             raise HTTPException(
                 status_code=429,
                 detail="AI service rate limit reached. Please wait a moment and try again.",
+            )
+        if status_code == 503:
+            raise HTTPException(
+                status_code=503,
+                detail="AI service is temporarily busy. Please try again in a moment.",
             )
         raise HTTPException(
             status_code=502,
