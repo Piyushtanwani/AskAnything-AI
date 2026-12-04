@@ -133,6 +133,7 @@ def _generate_reply_sync(api_key: str, contents: list[types.Content]) -> str:
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,
+                    max_output_tokens=8192,
                 ),
             )
             return (response.text or "").strip()

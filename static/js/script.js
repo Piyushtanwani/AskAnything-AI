@@ -826,7 +826,7 @@
 
   function stopTypingEffect() {
     if (typingTimer) {
-      cancelAnimationFrame(typingTimer);
+      clearInterval(typingTimer);
       typingTimer = null;
     }
   }
@@ -857,13 +857,20 @@
     let renderedCount = 0;
     targetBody.innerHTML = "";
 
-    const step = (now) => {
+    const finish = () => {
+      stopTypingEffect();
+      targetBody.innerHTML = renderSafeMarkdown(fullReply);
+      attachCodeCopyHandlers(targetBody);
+      scrollToBottom();
+    };
+
+    typingTimer = setInterval(() => {
       if (getActiveConversation()?.id !== conv.id) {
         stopTypingEffect();
         return;
       }
 
-      const elapsedSeconds = (now - startTime) / 1000;
+      const elapsedSeconds = (performance.now() - startTime) / 1000;
       const targetCount = Math.min(
         tokens.length,
         Math.max(1, Math.floor(elapsedSeconds * TYPING_WORDS_PER_SECOND) + 1)
@@ -876,15 +883,10 @@
         scrollToBottom();
       }
 
-      if (renderedCount < tokens.length) {
-        typingTimer = requestAnimationFrame(step);
-      } else {
-        stopTypingEffect();
-        attachCodeCopyHandlers(targetBody);
+      if (renderedCount >= tokens.length) {
+        finish();
       }
-    };
-
-    typingTimer = requestAnimationFrame(step);
+    }, 33);
   }
 
   async function executeChatRequest(conv) {
