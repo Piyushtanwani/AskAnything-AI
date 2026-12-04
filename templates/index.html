@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AskAnything — AI Chat Assistant</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=4" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat History">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">✦</span>
+          <span class="brand-name">AskAnything</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          ✕
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="newChatBtn" class="new-chat-btn" type="button">
+          <span aria-hidden="true">+</span>
+          <span>New Chat</span>
+        </button>
+      </div>
+
+      <div class="history-section">
+        <div class="history-header">
+          <span class="history-label">Chat History</span>
+          <button id="clearHistoryBtn" class="clear-history-btn" type="button" title="Clear all conversations">
+            Clear all
+          </button>
+        </div>
+        <ul id="chatHistoryList" class="chat-history-list" role="list"></ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="themeToggleBtn" class="theme-toggle-btn" type="button">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open chat history">
+            ☰
+          </button>
+          <h1 id="chatTitle" class="chat-title">AskAnything</h1>
+        </div>
+        <button id="headerNewChatBtn" class="header-new-chat-btn mobile-only" type="button">
+          + New
+        </button>
+      </header>
+
+      <section id="chatMessages" class="chat-messages" aria-live="polite">
+        <!-- Messages and welcome screen rendered dynamically -->
+      </section>
+
+      <footer class="chat-input-container">
+        <div id="validationBanner" class="validation-banner hidden" role="alert"></div>
+        <form id="chatForm" class="chat-form" novalidate>
+          <div class="input-wrapper">
+            <textarea
+              id="messageInput"
+              class="message-input"
+              rows="1"
+              maxlength="4000"
+              placeholder="Ask anything... (Enter to send, Shift+Enter for new line)"
+              aria-label="Message input"
+            ></textarea>
+            <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message">
+              <span class="send-btn-text">Send</span>
+              <span class="send-btn-icon" aria-hidden="true">↑</span>
+            </button>
+          </div>
+          <div class="input-meta">
+            <span class="input-hint">AI can make mistakes. Verify important information.</span>
+            <span id="charCounter" class="char-counter">0 / 4000</span>
+          </div>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/static/js/script.js?v=4"></script>
+</body>
+</html>
