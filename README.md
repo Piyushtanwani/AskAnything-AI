@@ -58,8 +58,12 @@ AskAnything/
 - `GET /health` — Returns `{ "status": "ok", "app": "AskAnything" }`.
 - `POST /chat` — Accepts `{ "messages": [{ "role": "user" | "assistant", "content": "..." }] }` and returns `{ "reply": "..." }`.
 
-## Deployment (Render)
+## Deployment (Vercel)
 
-- **Build Command**: `pip install -r requirements.txt`
-- **Start Command**: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-- **Environment Variables**: Set `GEMINI_API_KEY` and `GEMINI_MODEL` in the Render dashboard.
+1. Push your repository to GitHub (ensure `.env` is ignored via `.gitignore`).
+2. Import the project in the [Vercel Dashboard](https://vercel.com/).
+3. Vercel automatically detects the FastAPI entrypoint (`app` in `main.py`) and installs dependencies from `requirements.txt`.
+4. Add your environment variables in **Project Settings → Environment Variables**:
+   - `GEMINI_API_KEY`
+   - `GEMINI_MODEL` (`gemini-flash-lite-latest`)
+5. Deploy and verify `GET /health` returns `{"status":"ok","app":"AskAnything"}`.
